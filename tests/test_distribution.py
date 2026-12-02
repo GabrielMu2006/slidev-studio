@@ -7,6 +7,7 @@ from pathlib import Path
 import sys
 import tempfile
 import unittest
+from zipfile import ZipFile
 
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/'scripts'))
@@ -71,6 +72,20 @@ class DistributionTests(unittest.TestCase):
                 with patch.object(release,'ROOT',root),patch.object(release,'PLUGIN',root/'plugins/slidev-studio'):
                     with self.assertRaisesRegex(ValueError,message):release.validate()
                 path.write_text(original)
+    def test_qodercn_release_has_native_manifest_at_root_and_both_skills(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp);release.build(root)
+            version=(ROOT/'VERSION').read_text().strip();name=f'slidev-studio-qodercn-{version}.zip'
+            self.assertIn(f'{hashlib.sha256((root/name).read_bytes()).hexdigest()}  {name}',(root/'SHA256SUMS').read_text())
+            with ZipFile(root/name) as archive:
+                manifest=json.loads(archive.read('.qoder-plugin/plugin.json'))
+                self.assertEqual(manifest['name'],'slidev-studio')
+                self.assertEqual(manifest['version'],version)
+                self.assertEqual(manifest['skills'],['./skills/slidev','./skills/slidev-template-import'])
+                archive.extractall(root/'qoder-package')
+            result=verify_install.verify_plugin(root/'qoder-package')
+            self.assertEqual(result['manifests'],['.qoder-plugin/plugin.json'])
+            self.assertEqual(result['presetCount'],8)
     def test_dsh_release_contains_native_bundle_and_both_resources(self):
         with tempfile.TemporaryDirectory() as tmp:
             one=Path(tmp)/'one';two=Path(tmp)/'two';release.build(one);release.build(two)

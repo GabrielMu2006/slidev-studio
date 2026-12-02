@@ -14,6 +14,8 @@ from zipfile import ZipFile,ZipInfo,ZIP_DEFLATED
 ROOT=Path(__file__).resolve().parents[1]
 PLUGIN=ROOT/'plugins/slidev-studio'
 REPOSITORY='https://github.com/GabrielMu2006/slidev-studio'
+QODER_MANIFEST='.qoder-plugin/plugin.json'
+QODER_SKILLS=['./skills/slidev','./skills/slidev-template-import']
 
 def write(path,value):
     path.parent.mkdir(parents=True,exist_ok=True);path.write_text(json.dumps(value,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
@@ -34,6 +36,7 @@ def sync(version):
     write(PLUGIN/'plugin.json',main)
     overlay=json.loads((PLUGIN/'.codex-plugin/plugin.json').read_text(encoding='utf-8'));overlay.update({k:main[k] for k in ['version','repository','homepage','author']});write(PLUGIN/'.codex-plugin/plugin.json',overlay)
     write(PLUGIN/'.claude-plugin/plugin.json',{k:main[k] for k in ['name','version','description','author','homepage','repository','license']})
+    write(PLUGIN/QODER_MANIFEST,{**{k:main[k] for k in ['name','version','description','author','homepage','repository','license']},'displayName':'Slidev Studio','skills':QODER_SKILLS})
     claude={'name':'slidev-local','metadata':{'description':'Slidev authoring and reference-backed full template import'},'owner':main['author'],'plugins':[{'name':'slidev-studio','source':'./plugins/slidev-studio','version':version,'description':main['description']}]}
     write(ROOT/'.claude-plugin/marketplace.json',claude)
     write(PLUGIN/'.zcode-plugin/plugin.json',{**{k:main[k] for k in ['name','version','description','author','homepage','repository','license']},'skills':'./skills'})
@@ -49,8 +52,11 @@ def validate():
     version=(ROOT/'VERSION').read_text().strip()
     package=json.loads((ROOT/'package.json').read_text(encoding='utf-8'))
     if package.get('version')!=version or package.get('name')!='slidev-studio' or package.get('dsh',{}).get('bundle',{}).get('patch')!='./adapters/dsh/cordis.patch.yml':raise ValueError('DSH package metadata mismatch')
-    for path in [PLUGIN/'plugin.json',PLUGIN/'.codex-plugin/plugin.json',PLUGIN/'.claude-plugin/plugin.json',PLUGIN/'.zcode-plugin/plugin.json',PLUGIN/'release.json']:
+    for path in [PLUGIN/'plugin.json',PLUGIN/'.codex-plugin/plugin.json',PLUGIN/'.claude-plugin/plugin.json',PLUGIN/'.zcode-plugin/plugin.json',PLUGIN/QODER_MANIFEST,PLUGIN/'release.json']:
         if json.loads(path.read_text(encoding='utf-8'))['version']!=version:raise ValueError('Version mismatch: '+str(path))
+    qoder=json.loads((PLUGIN/QODER_MANIFEST).read_text(encoding='utf-8'))
+    if qoder.get('name')!='slidev-studio' or qoder.get('skills')!=QODER_SKILLS or any(not (PLUGIN/skill/'SKILL.md').is_file() for skill in QODER_SKILLS):
+        raise ValueError('Qoder CN manifest must resolve both bundled skills')
     for manifest in [ROOT/'marketplace.json',ROOT/'.claude-plugin/marketplace.json']:
         catalog=json.loads(manifest.read_text(encoding='utf-8'))
         entry=next((p for p in catalog['plugins'] if p['name']=='slidev-studio'),None)
@@ -82,6 +88,10 @@ def build(out):
     zip_files(plugin,[(p,'slidev-studio/'+p.relative_to(PLUGIN).as_posix()) for p in skill_files(PLUGIN)])
     portable=out/f'slidev-studio-skills-{version}.zip'
     zip_files(portable,[(p,'.agents/skills/'+p.relative_to(PLUGIN/'skills').as_posix()) for p in skill_files(PLUGIN/'skills')])
+    qoder=out/f'slidev-studio-qodercn-{version}.zip'
+    qoder_files=[PLUGIN/name for name in (QODER_MANIFEST,'README.md','LICENSE','NOTICE.md','release.json')]
+    qoder_files.extend(skill_files(PLUGIN/'skills'))
+    zip_files(qoder,[(p,p.relative_to(PLUGIN).as_posix()) for p in qoder_files])
     dsh=out/f'slidev-studio-dsh-{version}.tgz'
     entries=[(ROOT/'package.json','package/package.json'),(ROOT/'README.md','package/README.md'),(ROOT/'INSTALL.md','package/INSTALL.md')]
     entries += [(p,'package/adapters/dsh/'+p.relative_to(ROOT/'adapters/dsh').as_posix()) for p in skill_files(ROOT/'adapters/dsh')]
@@ -89,9 +99,9 @@ def build(out):
     with dsh.open('wb') as raw, gzip.GzipFile(fileobj=raw,mode='wb',mtime=0,filename='') as compressed, tarfile.open(fileobj=compressed,mode='w') as archive:
         for path,name in entries:
             data=path.read_bytes();info=tarfile.TarInfo(name);info.size=len(data);info.mode=0o644;archive.addfile(info,io.BytesIO(data))
-    sums=''.join(hashlib.sha256(p.read_bytes()).hexdigest()+'  '+p.name+'\n' for p in [plugin,portable,dsh])
+    sums=''.join(hashlib.sha256(p.read_bytes()).hexdigest()+'  '+p.name+'\n' for p in [plugin,portable,qoder,dsh])
     (out/'SHA256SUMS').write_text(sums)
-    print(str(plugin));print(str(portable))
+    for path in (plugin,portable,qoder,dsh):print(path)
 
 def main():
     p=argparse.ArgumentParser(description=__doc__);s=p.add_subparsers(dest='cmd',required=True)

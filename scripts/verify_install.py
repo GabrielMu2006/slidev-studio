@@ -7,7 +7,7 @@ from pathlib import Path
 import subprocess
 import sys
 
-from release import PLUGIN, tree_hash
+from release import PLUGIN, QODER_MANIFEST, tree_hash
 
 
 def verify(skills, receipt=None):
@@ -41,7 +41,7 @@ def verify(skills, receipt=None):
 def verify_plugin(root):
     root = Path(root).resolve()
     expected = json.loads((PLUGIN / 'release.json').read_text(encoding='utf-8'))
-    manifests = [root / name for name in ['.zcode-plugin/plugin.json', '.claude-plugin/plugin.json', '.codex-plugin/plugin.json', 'plugin.json'] if (root / name).is_file()]
+    manifests = [root / name for name in [QODER_MANIFEST, '.zcode-plugin/plugin.json', '.claude-plugin/plugin.json', '.codex-plugin/plugin.json', 'plugin.json'] if (root / name).is_file()]
     if not manifests:
         raise ValueError('No plugin manifest found; skills alone are not a native plugin installation')
     for path in manifests:

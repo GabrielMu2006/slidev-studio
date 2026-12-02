@@ -13,7 +13,7 @@
 收到本仓库 URL 并被要求安装时，按以下流程执行。详细命令与验证见 [INSTALL.md](INSTALL.md)。
 
 1. **识别当前宿主。** 依据当前会话、宿主工具与设置判断；机器上存在 `codex` / `claude` / `dsh` 命令，不代表当前 agent 就属于它。不要给另一个宿主安装后声称当前宿主可用。
-2. **选择专用路线。** Claude Code、ZCode、DeepSeek Harness、Codex 优先原生插件路线。用户要求插件时，不要默默降级为 skills 兼容安装。其他 agent 先查其实际插件格式；仅支持 skills 时说明差异，并按用户已有授权选择兼容方式。
+2. **选择专用路线。** Claude Code、ZCode、DeepSeek Harness、Codex、Qoder CN 使用对应的原生插件路线。其他 agent 先查其实际插件格式；仅支持 skills 时说明差异，并按用户已有授权选择兼容方式。
 3. **执行安装或更新。** 使用宿主实际提供的插件工具、CLI 或界面。只有界面入口而无界面操作能力时，给出准确的待操作步骤并标记未完成；不要编造命令、手改未公开的注册数据库或用复制 skills 冒充成功。
 4. **分别验证三层结果。** A：宿主中插件已注册、启用且版本正确；B：两项 skill 可发现/加载；C：已安装副本中的工具可运行且返回八套预设。`verify_install.py` 只证明文件与工具，不能单独证明 A。
 5. **报告安装形态。** 报告当前宿主、`native-plugin` / `skills-compatibility` / `pending`、版本、位置、A/B/C 证据以及是否需要刷新会话。保留既有项目和用户配置。
@@ -24,6 +24,7 @@
 | ZCode | [ZCode 原生插件](INSTALL.md#zcode) | 设置 → 插件中显示已安装并启用；技能来源为 Plugin 技能 |
 | DeepSeek Harness / DSH | [DSH 原生 bundle](INSTALL.md#dsh) | 当前实际 profile 中 bundle 已启用，provider 激活并注册两项 skill |
 | Codex | [Codex 原生插件](INSTALL.md#codex) | 插件列表已登记并启用，技能来源为 slidev-studio@slidev-local |
+| Qoder CN（桌面、IDE、CLI） | [Qoder CN 原生 ZIP 或 CLI](INSTALL.md#qodercn) | 插件已启用，两项 skill 的来源为 Slidev Studio |
 | 其他 agent | [其他宿主判断路线](INSTALL.md#other) | 根据宿主能力报告原生插件或明确的 skills 兼容安装 |
 
 **ZCode 快速入口：** 打开一个工作区 → 设置 → 插件 → 创建 → 添加插件市场 → 输入 `https://github.com/GabrielMu2006/slidev-studio` → 在市场 `slidev-local` 中安装并启用 `slidev-studio`。不要从“技能 → 导入”代替该操作。看到两项技能位于“Plugin 技能”分组是正常现象。依据：[ZCode 官方插件说明](https://zcode.z.ai/cn/docs/plugin)。
@@ -53,6 +54,8 @@
 
 工具使用 Python 3.9+；创建演示需要符合 Slidev CLI 要求的 Node（验证基线 Slidev 53.0.0 / Node >=22.12.0）。DSH 原生适配器由 DSH 的 Node 运行时加载。源 PPT 渲染可用 LibreOffice + Poppler 或宿主工具；CLI 导出需要 Chromium。仅提取 XML 的模板保持草稿状态，真实构建和视觉检查后才能标记为已验证。
 
+Windows 10/11 x64 可在 Qoder CN 中直接导入从 Release 下载的 Qoder CN 专用 ZIP。[Windows 的 PowerShell、导出与 PPT 导入说明](INSTALL.md#windows)。
+
 插件、宿主清单、DSH bundle、两项 skill 共用 VERSION；用户模板库在插件缓存之外。更新见 [UPDATING.md](docs/UPDATING.md)，已测试范围见 [COMPATIBILITY.md](docs/COMPATIBILITY.md)。
 
 ## English
@@ -65,7 +68,7 @@ A native install registers `slidev-studio` with the host's plugin manager, which
 
 Read [INSTALL.md](INSTALL.md), then execute the route for the **active host**, inferred from the current session and host capabilities. A `codex`, `claude` or `dsh` binary on disk is not evidence that this is the active host.
 
-Prefer the dedicated native routes for [Claude Code](INSTALL.md#claude), [ZCode](INSTALL.md#zcode), [DeepSeek Harness](INSTALL.md#dsh) and [Codex](INSTALL.md#codex). For [other agents](INSTALL.md#other), establish the actual plugin format first. When a user requests a plugin, do not silently substitute skills compatibility mode. Use the user's existing authorization when deciding whether that alternative is acceptable.
+Use the dedicated native routes for [Claude Code](INSTALL.md#claude), [ZCode](INSTALL.md#zcode), [DeepSeek Harness](INSTALL.md#dsh), [Codex](INSTALL.md#codex), and [Qoder CN Desktop, IDE, or CLI](INSTALL.md#qodercn). For [other agents](INSTALL.md#other), establish the actual plugin format first. Use the user's existing authorization when deciding whether skills compatibility is acceptable.
 
 Use the host's real CLI, tools or GUI. If installation is GUI-only and the agent lacks GUI control, report the exact pending user action. Do not invent commands, edit undocumented registration databases or claim success from copied skills.
 
@@ -94,12 +97,14 @@ All eight are retained; preset 1 is Cyan Classroom / 青蓝课堂. Full PPT-deri
 
 Tools require Python 3.9+. Decks need Node satisfying the installed CLI (tested baseline: Slidev 53.0.0 / Node >=22.12.0); the DSH adapter uses the host Node runtime. Reference rendering uses optional LibreOffice/Poppler or a host renderer; CLI exports need Chromium. XML-only template extraction remains a draft until build and visual inspection pass. Static exports differ from live interactions; verify editable-export support against the installed CLI and actual output.
 
+On Windows 10/11 x64, Qoder CN can import the dedicated release ZIP directly. [Windows PowerShell, export and PowerPoint import instructions](INSTALL.md#windows).
+
 One VERSION controls native manifests, the DSH bundle and both skills. User templates stay outside plugin caches. See [updates](docs/UPDATING.md) and [validated scope](docs/COMPATIBILITY.md).
 
 ### Development / 开发
 
 ```bash
-python3 scripts/release.py sync 0.4.0
+python3 scripts/release.py sync 0.5.0
 python3 -m unittest discover -s plugins/slidev-studio/tests -v
 python3 -m unittest discover -s tests -v
 node --test tests/dsh-provider.test.mjs

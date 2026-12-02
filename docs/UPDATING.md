@@ -7,9 +7,9 @@ Canonical code and both skills live in this repository. Installed caches are gen
 ## Maintainer release
 
 1. Modify `plugins/slidev-studio/skills/` or the plugin tools. For upstream changes, run `python3 scripts/check_upstream.py`, inspect the official diff and merge deliberately. Never overwrite the customized skill with an upstream installer.
-2. Run `python3 scripts/release.py sync X.Y.Z`. This updates VERSION, portable/Codex/Claude/ZCode manifests, native marketplace versions and the DSH package, skill metadata, and content hashes together.
+2. Run `python3 scripts/release.py sync X.Y.Z`. This updates VERSION, portable/Codex/Claude/ZCode/Qoder CN manifests, native marketplace versions and the DSH package, skill metadata, and content hashes together.
 3. Run both test suites and `python3 scripts/release.py validate`. Build archives with `python3 scripts/release.py build`. Review their contents; user decks and libraries do not belong in this repository.
-4. Commit, push, tag `vX.Y.Z`, and push the tag. The release workflow tests the tagged code, checks tag/version consistency, builds deterministic plugin and portable-skills ZIPs, and publishes them with SHA256SUMS.
+4. Commit, push, tag `vX.Y.Z`, and push the tag. The release workflow tests the tagged code, checks tag/version consistency, and publishes the plugin, Qoder CN and skills ZIPs plus the DSH tarball with SHA256SUMS.
 
 There is no independent auto-updater rewriting skill files. Skill changes ship in the same plugin release as the code they depend on. The upstream-check workflow reports changes for review; it does not merge them or touch local user files.
 
@@ -34,6 +34,10 @@ Refresh the configured slidev-local marketplace, then check/update slidev-studio
 ## DeepSeek Harness native update
 
 Use the same active profile and replace the bundle dependency with the new version's Git tag or GitHub release tarball from INSTALL.md. Retain user profile configuration and bundle enabled state, and confirm activation after the host refresh/restart. The release includes slidev-studio-dsh-X.Y.Z.tgz; no npm publication is claimed.
+
+## Qoder CN native update
+
+Download the new `slidev-studio-qodercn-X.Y.Z.zip`. Reimport it through the desktop or IDE plugin manager, or install the new ZIP URL or extracted directory with `qodercn plugin install` in the existing scope. Follow the client's replacement prompt if shown. Both skills update with the plugin. Verify the enabled version and skill origin after refreshing the session. [Qoder CN route](../INSTALL.md#qodercn).
 
 ## Skills compatibility update (Cursor / other Agent Skills)
 

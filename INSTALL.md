@@ -9,7 +9,7 @@ Repository: `https://github.com/GabrielMu2006/slidev-studio` · Native marketpla
 ## 先判断 / Decide first
 
 - 识别**当前会话所属宿主**和实际运行 profile/工作区，不能仅根据机器安装了哪个 CLI 判断。先读取其现有插件记录，保留同名来源冲突和本地修改，按用户授权处理。
-- 用户要求插件时，使用下面四条原生路线；不能操作某宿主界面时报告 pending，不能擅自改装 skills。用户已接受兼容方式时才走其他路线的 skills 分支。
+- 用户要求插件时，优先使用当前宿主的原生路线。界面操作仍待完成时报告 pending。只有用户已接受兼容安装时才走 skills 分支。
 - 缺少终端/网络/GUI 或管理员限制时，明确哪一步未完成。不要安装另一个 agent 来绕过限制，不要直接改未公开的插件注册配置。
 - 原生安装无须另建名为 slidev-studio 的 SKILL.md，也无须复制到全局 skills。已有兼容副本先保留；原生验证通过且用户授权清理后，归档再移除重复副本。
 
@@ -99,6 +99,37 @@ codex plugin list --marketplace slidev-local --json
 
 Require installed/enabled state, correct version/source and the returned installedPath. A host without plugin add needs its supported desktop installation path. Fresh skill discovery should show both plugin-origin skills. Do not use a different host's CLI as evidence for the active agent.
 
+<a id="qodercn"></a>
+## Qoder CN — native plugin / 原生插件
+
+打开 [GitHub Releases](https://github.com/GabrielMu2006/slidev-studio/releases/latest)，选择 `slidev-studio-qodercn-<VERSION>.zip`。该包的 ZIP 根目录有 `.qoder-plugin/plugin.json` 和 `skills/`，可作为一个插件安装和更新。记录下载版本，保留实际安装路径用于 A/B/C 校验。Qoder 公共市场的上架审核与 GitHub 发行是两个独立入口。依据 [Qoder CN 打包规范](https://docs.qoder.cn/qoder-plugins)。
+
+Download `slidev-studio-qodercn-<VERSION>.zip` from [GitHub Releases](https://github.com/GabrielMu2006/slidev-studio/releases/latest). The archive has `.qoder-plugin/plugin.json` and `skills/` at its root. Record the version and installed location for the A/B/C checks. The GitHub release is distributed as a local import. [Qoder CN packaging specification](https://docs.qoder.cn/en/qoder-plugins).
+
+| 当前宿主 / Active client | 原生入口 / Native entry |
+| --- | --- |
+| Qoder CN 桌面应用 / Desktop | **扩展 → 插件 → 添加插件 → 导入插件**。/ **Extensions → Plugins → Add Plugin → Import Plugin**. [官方文档 / Docs](https://docs.qoder.cn/qoder/plugins) |
+| Qoder CN IDE | **设置 → 插件 → 自定义 → 导入**。/ **Settings → Plugins → Custom → Import**. [官方文档 / Docs](https://docs.qoder.cn/user-guide/plugins) |
+| Qoder CLI CN | 使用下面的 `qodercn plugin` 命令。/ Run the `qodercn plugin` commands below. [官方文档 / Docs](https://docs.qoder.cn/cli/plugins-reference) |
+
+桌面和 IDE 选择整份 ZIP，确认 **Slidev Studio** 已启用，再从插件详情或 `/` 选择器核对两项 skill 的来源。桌面端支持从本地任务调用 `qoder-helper` 导入 ZIP。若 agent 只能下载文件，提供已下载 ZIP 的路径和对应界面入口，标记原生登记待完成。升级时重新导入新版 ZIP，按客户端提示替换，并重新验证。 [Qoder 使用助手](https://docs.qoder.cn/qoder/qoder-help)
+
+In the desktop app or IDE, select the whole ZIP, enable **Slidev Studio**, then confirm both skills in the plugin details or `/` picker. Desktop `qoder-helper` can import a local ZIP. An agent limited to downloading should report the saved file and pending import step. Update by importing the new ZIP, following the client's replacement prompt and verifying again. [Qoder Assistant](https://docs.qoder.cn/en/qoder/qoder-help)
+
+CLI 中先运行 `qodercn plugin install --help`。支持 HTTPS ZIP 时，在目标项目中执行下列命令。用 Release 实际版本替换 URL 中两处 `VERSION`。`local` 在当前项目中对当前用户生效，需跨项目使用时选 `user`。`plugin` 是官方支持的 `plugins` 别名。
+
+In the target project, check `qodercn plugin install --help`. If it lists HTTPS ZIP support, use the commands below and replace both `VERSION` placeholders with the release version. `local` is personal to this project. Use `user` for all projects. `plugin` is the documented alias for `plugins`.
+
+```sh
+qodercn plugin install "https://github.com/GabrielMu2006/slidev-studio/releases/download/vVERSION/slidev-studio-qodercn-VERSION.zip" --scope local --json
+qodercn plugin list --json
+qodercn skills list
+```
+
+当 CLI 不支持 HTTPS ZIP 或无法直接下载时，下载并解压同一份 ZIP，将其根目录的绝对路径传给 `qodercn plugin validate "PLUGIN_DIR" --strict`，再执行 `qodercn plugin install "PLUGIN_DIR" --scope local --json`。更新时使用同一作用域重新安装新版。检查 `plugin list` 的版本、启用状态和 `installPath`，并在 `skills list` 确认 `slidev-studio:slidev`、`slidev-studio:slidev-template-import` 来自该位置。项目或 `local` 作用域从目标工作目录检查。需要刷新时用 `/plugins reload` 或重启 CLI。
+
+If HTTPS ZIP is unavailable, extract the same release ZIP. Run `qodercn plugin validate "PLUGIN_DIR" --strict`, then `qodercn plugin install "PLUGIN_DIR" --scope local --json`, using the absolute path to the extracted root. Install the new version in the same scope to upgrade. Check version, enabled state and `installPath` in `plugin list`, then verify that `skills list` finds `slidev-studio:slidev` and `slidev-studio:slidev-template-import` at that path. Check project and local scope from the target project. Use `/plugins reload` or restart the CLI if needed.
+
 <a id="other"></a>
 ## 其他 agent / Other hosts
 
@@ -122,6 +153,17 @@ Cursor 项目 skills 使用 --agent cursor（.cursor/skills）；Claude 项目 s
 
 All three installer targets are skills compatibility copies, never native registrations. Use the established project root, preserve unrelated files and respect local edits. Windows may use python instead of python3. Python 3.9+ is needed for these tools; installing a deck's Node dependencies belongs to presentation creation, not plugin setup.
 
+<a id="windows"></a>
+## Windows — install, build and export / 安装、构建与导出
+
+Windows 10/11 x64 上可使用 Qoder CN 的用户版和插件 ZIP 导入，PowerShell 即可运行工具，无需 WSL。Qoder CLI CN 的官方安装指南目前未列出 Windows ARM64 支持。 [桌面版安装](https://docs.qoder.cn/qoder/install-windows) · [CLI 安装](https://docs.qoder.cn/cli/installation)
+
+On Windows 10/11 x64, use the per-user Qoder CN installer and import the ZIP. Run local helpers directly from PowerShell. The CLI documentation currently lists Windows ARM64 as unsupported. [Desktop setup](https://docs.qoder.cn/en/qoder/install-windows) · [CLI setup](https://docs.qoder.cn/en/cli/installation)
+
+- **预设和模板管理 / Presets and template management** · Python 3.9+；在 PowerShell 用 `python`，或在 Python Launcher 可用时用 `py -3`。预览和构建演示另需 Node.js >=22.12.0（内置项目基线）。/ Python 3.9+ with `python` or `py -3` if the launcher is available. Previewing and building a generated deck also requires Node.js >=22.12.0 for the bundled baseline. [Slidev setup](https://sli.dev/guide/)
+- **预览、构建与导出 / Preview, build and export** · 在生成项目内运行 `npm.cmd install`、`npm.cmd run dev` 或 `npm.cmd run build`。需要 PDF、PNG 或 PPTX 时，运行 `npm.cmd install -D playwright-chromium` 再执行 `npm.cmd run export`（默认 PDF）。`npm.cmd` 在 PowerShell 可直接调用，避免命中 `npm.ps1` 的执行策略。/ In the generated project, use `npm.cmd install`, then `npm.cmd run dev` or `npm.cmd run build`. For PDF, PNG or PPTX, add `playwright-chromium` and run the export command (PDF by default). [Slidev export formats](https://sli.dev/guide/exporting)
+- **从 PPT 导入模板 / Importing a template from PowerPoint** · `.pptx` 结构提取使用 Python。要比较原稿与新模板，可从 PowerPoint 导出 PDF 或逐页图片；也可将 LibreOffice 的 `soffice` 和 Poppler 的 `pdftoppm` 加入 PATH，由助手自动渲染。旧 `.ppt` 先另存为 `.pptx`。有源稿和新模板的渲染结果才能完成视觉验收。/ Python extracts PPTX structure. For visual checks, export PDF or slide images from PowerPoint, or put LibreOffice `soffice` and Poppler `pdftoppm` on PATH for automated rendering. Convert legacy `.ppt` to `.pptx` first. Check the rendered source and generated template before marking it verified.
+
 ## A / B / C 验证及交付 / Verify and report
 
 | 层 / Layer | 证据 / Evidence |
@@ -138,9 +180,9 @@ Run against the actual installed portable-plugin directory from a matching check
 python3 scripts/verify_install.py --plugin-root "INSTALLED_PLUGIN_PATH"
 ```
 
-输出 installationType=plugin-package 仅表示有插件清单且内容可用，hostRegistrationVerified=false 表示 A 仍需宿主证据。skills-compatibility 输出明确标识 nativePluginRegistered=false。两项 skill 是 slidev、slidev-template-import；八套清单为青蓝课堂、清简、纸上学术、夜间技术、咨询蓝、琥珀叙事、蓝图实验、玫瑰演讲。
+输出 installationType=plugin-package 仅表示有插件清单且内容可用，hostRegistrationVerified=false 表示 A 仍需宿主证据。兼容安装器的凭据会标识 nativePluginRegistered=false。两项 skill 是 slidev、slidev-template-import；八套清单为青蓝课堂、清简、纸上学术、夜间技术、咨询蓝、琥珀叙事、蓝图实验、玫瑰演讲。
 
-A plugin-package result verifies package files, not native host registration. The explicit hostRegistrationVerified=false requires separate A evidence. Compatibility installs report nativePluginRegistered=false. Require both skills and all eight retained presets; file/helper checks do not establish a real model-session invocation.
+A plugin-package result verifies package files, with hostRegistrationVerified=false requiring separate A evidence. The compatibility installer's receipt reports nativePluginRegistered=false. Require both skills and all eight retained presets.
 
 最终报告 / Final report：宿主及 profile、mode（native-plugin / skills-compatibility / pending）、版本、位置、A/B/C 分别的状态和证据、尚需用户操作/会话刷新；无执行能力时具体说明阻塞，不能虚报安装成功。
 

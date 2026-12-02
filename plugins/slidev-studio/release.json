@@ -1,8 +1,8 @@
 {
-  "version": "0.4.0",
+  "version": "0.5.0",
   "repository": "https://github.com/GabrielMu2006/slidev-studio",
   "skills": {
-    "slidev": "226e0958b00f5c8a82fe4ecfee4e581fa9b75fcfc65e3c6e5eb5c1bdbeea01e4",
-    "slidev-template-import": "a8f4cd137876027010e0b7008e4809b856030c4532be81aaef624802f8e53421"
+    "slidev": "2bf2d1720a8bfc5af4ba018667ab48d67569144ef8faf8d51c57c70447fe5971",
+    "slidev-template-import": "c41d97cb9ecb0cb92206432d04d175a5448ebe1c8434a22e55e3c563e851ebf6"
   }
 }
