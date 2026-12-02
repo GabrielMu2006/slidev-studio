@@ -24,7 +24,7 @@
 | ZCode | [ZCode 原生插件](INSTALL.md#zcode) | 设置 → 插件中显示已安装并启用；技能来源为 Plugin 技能 |
 | DeepSeek Harness / DSH | [DSH 原生 bundle](INSTALL.md#dsh) | 当前实际 profile 中 bundle 已启用，provider 激活并注册两项 skill |
 | Codex | [Codex 原生插件](INSTALL.md#codex) | 插件列表已登记并启用，技能来源为 slidev-studio@slidev-local |
-| Qoder CN（桌面、IDE、CLI） | [Qoder CN 原生 ZIP 或 CLI](INSTALL.md#qodercn) | 插件已启用，两项 skill 的来源为 Slidev Studio |
+| Qoder CN（桌面、IDE、CLI） | [Qoder CN 原生 ZIP、CLI 和 GitHub 市场](INSTALL.md#qodercn) | 插件已启用，两项 skill 的来源为 Slidev Studio |
 | 其他 agent | [其他宿主判断路线](INSTALL.md#other) | 根据宿主能力报告原生插件或明确的 skills 兼容安装 |
 
 **ZCode 快速入口：** 打开一个工作区 → 设置 → 插件 → 创建 → 添加插件市场 → 输入 `https://github.com/GabrielMu2006/slidev-studio` → 在市场 `slidev-local` 中安装并启用 `slidev-studio`。不要从“技能 → 导入”代替该操作。看到两项技能位于“Plugin 技能”分组是正常现象。依据：[ZCode 官方插件说明](https://zcode.z.ai/cn/docs/plugin)。

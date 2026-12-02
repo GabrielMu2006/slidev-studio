@@ -116,19 +116,33 @@ Download `slidev-studio-qodercn-<VERSION>.zip` from [GitHub Releases](https://gi
 
 In the desktop app or IDE, select the whole ZIP, enable **Slidev Studio**, then confirm both skills in the plugin details or `/` picker. Desktop `qoder-helper` can import a local ZIP. An agent limited to downloading should report the saved file and pending import step. Update by importing the new ZIP, following the client's replacement prompt and verifying again. [Qoder Assistant](https://docs.qoder.cn/en/qoder/qoder-help)
 
-CLI 中先运行 `qodercn plugin install --help`。支持 HTTPS ZIP 时，在目标项目中执行下列命令。用 Release 实际版本替换 URL 中两处 `VERSION`。`local` 在当前项目中对当前用户生效，需跨项目使用时选 `user`。`plugin` 是官方支持的 `plugins` 别名。
+CLI 中先运行 `qodercn plugin list --json` 确认已有来源，再选一条路径。首次安装时，如果 `qodercn plugin marketplace --help` 可用，从目标项目添加 GitHub 仓库并安装。`local` 在当前项目中对当前用户生效，需跨项目使用时选 `user`。`plugin` 是官方支持的 `plugins` 别名。
 
-In the target project, check `qodercn plugin install --help`. If it lists HTTPS ZIP support, use the commands below and replace both `VERSION` placeholders with the release version. `local` is personal to this project. Use `user` for all projects. `plugin` is the documented alias for `plugins`.
+In the target project, check `qodercn plugin list --json` for an existing source. For a fresh install, use the GitHub marketplace if `qodercn plugin marketplace --help` is available. `local` is personal to this project. Use `user` for all projects. `plugin` is the documented alias for `plugins`.
+
+```sh
+qodercn plugin marketplace list
+# Add the catalog only when slidev-local is absent.
+qodercn plugin marketplace add GabrielMu2006/slidev-studio
+qodercn plugin install slidev-studio@slidev-local --scope local --json
+```
+
+市场安装后，升级运行 `qodercn plugin marketplace update slidev-local`，再用 `qodercn plugin update slidev-studio@slidev-local --scope local`（与现有安装保持同一作用域）。已装 `slidev-studio@local` 时，使用下方 ZIP 路线升级原记录。市场命令受宿主功能开关控制；市场不可用且 `qodercn plugin install --help` 显示支持 HTTPS ZIP 时，可以直接安装 Release。用实际版本替换 URL 里的两处 `VERSION`。
+
+For a marketplace upgrade, run `qodercn plugin marketplace update slidev-local`, then `qodercn plugin update slidev-studio@slidev-local --scope local`, matching the installed scope. Upgrade an existing `slidev-studio@local` through the ZIP route. Marketplace commands depend on host availability. If only HTTPS ZIP installation is available in `qodercn plugin install --help`, install the release directly and replace both `VERSION` placeholders below.
 
 ```sh
 qodercn plugin install "https://github.com/GabrielMu2006/slidev-studio/releases/download/vVERSION/slidev-studio-qodercn-VERSION.zip" --scope local --json
-qodercn plugin list --json
-qodercn skills list
 ```
 
 当 CLI 不支持 HTTPS ZIP 或无法直接下载时，下载并解压同一份 ZIP，将其根目录的绝对路径传给 `qodercn plugin validate "PLUGIN_DIR" --strict`，再执行 `qodercn plugin install "PLUGIN_DIR" --scope local --json`。更新时使用同一作用域重新安装新版。检查 `plugin list` 的版本、启用状态和 `installPath`，并在 `skills list` 确认 `slidev-studio:slidev`、`slidev-studio:slidev-template-import` 来自该位置。项目或 `local` 作用域从目标工作目录检查。需要刷新时用 `/plugins reload` 或重启 CLI。
 
 If HTTPS ZIP is unavailable, extract the same release ZIP. Run `qodercn plugin validate "PLUGIN_DIR" --strict`, then `qodercn plugin install "PLUGIN_DIR" --scope local --json`, using the absolute path to the extracted root. Install the new version in the same scope to upgrade. Check version, enabled state and `installPath` in `plugin list`, then verify that `skills list` finds `slidev-studio:slidev` and `slidev-studio:slidev-template-import` at that path. Check project and local scope from the target project. Use `/plugins reload` or restart the CLI if needed.
+
+```sh
+qodercn plugin list --json
+qodercn skills list
+```
 
 <a id="other"></a>
 ## 其他 agent / Other hosts
@@ -162,7 +176,7 @@ On Windows 10/11 x64, use the per-user Qoder CN installer and import the ZIP. Ru
 
 - **预设和模板管理 / Presets and template management** · Python 3.9+；在 PowerShell 用 `python`，或在 Python Launcher 可用时用 `py -3`。预览和构建演示另需 Node.js >=22.12.0（内置项目基线）。/ Python 3.9+ with `python` or `py -3` if the launcher is available. Previewing and building a generated deck also requires Node.js >=22.12.0 for the bundled baseline. [Slidev setup](https://sli.dev/guide/)
 - **预览、构建与导出 / Preview, build and export** · 在生成项目内运行 `npm.cmd install`、`npm.cmd run dev` 或 `npm.cmd run build`。需要 PDF、PNG 或 PPTX 时，运行 `npm.cmd install -D playwright-chromium` 再执行 `npm.cmd run export`（默认 PDF）。`npm.cmd` 在 PowerShell 可直接调用，避免命中 `npm.ps1` 的执行策略。/ In the generated project, use `npm.cmd install`, then `npm.cmd run dev` or `npm.cmd run build`. For PDF, PNG or PPTX, add `playwright-chromium` and run the export command (PDF by default). [Slidev export formats](https://sli.dev/guide/exporting)
-- **从 PPT 导入模板 / Importing a template from PowerPoint** · `.pptx` 结构提取使用 Python。要比较原稿与新模板，可从 PowerPoint 导出 PDF 或逐页图片；也可将 LibreOffice 的 `soffice` 和 Poppler 的 `pdftoppm` 加入 PATH，由助手自动渲染。旧 `.ppt` 先另存为 `.pptx`。有源稿和新模板的渲染结果才能完成视觉验收。/ Python extracts PPTX structure. For visual checks, export PDF or slide images from PowerPoint, or put LibreOffice `soffice` and Poppler `pdftoppm` on PATH for automated rendering. Convert legacy `.ppt` to `.pptx` first. Check the rendered source and generated template before marking it verified.
+- **从 PPT 导入模板 / Importing a template from PowerPoint** · `.pptx` 结构提取使用 Python。要比较原稿与新模板，可从 PowerPoint 导出 PDF 或逐页图片。自动渲染可使用 PATH 中的 LibreOffice `soffice` 和 Poppler `pdftoppm`。旧 `.ppt` 先另存为 `.pptx`。/ Python extracts PPTX structure. For visual checks, export PDF or slide images from PowerPoint, or put LibreOffice `soffice` and Poppler `pdftoppm` on PATH for automated rendering. Convert legacy `.ppt` to `.pptx` first. Check the rendered source and generated template before marking it verified. [PowerPoint PDF export](https://support.microsoft.com/en-us/powerpoint/training/save-powerpoint-presentations-as-pdf-files)
 
 ## A / B / C 验证及交付 / Verify and report
 
@@ -186,4 +200,4 @@ A plugin-package result verifies package files, with hostRegistrationVerified=fa
 
 最终报告 / Final report：宿主及 profile、mode（native-plugin / skills-compatibility / pending）、版本、位置、A/B/C 分别的状态和证据、尚需用户操作/会话刷新；无执行能力时具体说明阻塞，不能虚报安装成功。
 
-官方依据 / Sources：[Claude](https://code.claude.com/docs/en/plugins-reference), [ZCode](https://zcode.z.ai/cn/docs/plugin), [DSH CLI](https://github.com/deepseek-ai/deepseek-harness/blob/master/apps/cli/README.md), [DSH skills](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/subsystems/skills.md), [Codex](https://developers.openai.com/plugins/build/plugins).
+官方依据 / Sources：[Claude](https://code.claude.com/docs/en/plugins-reference), [ZCode](https://zcode.z.ai/cn/docs/plugin), [DSH CLI](https://github.com/deepseek-ai/deepseek-harness/blob/master/apps/cli/README.md), [DSH skills](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/subsystems/skills.md), [Codex](https://developers.openai.com/plugins/build/plugins), [Qoder CLI CN](https://docs.qoder.cn/cli/plugins-reference).

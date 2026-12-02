@@ -37,7 +37,7 @@ Use the same active profile and replace the bundle dependency with the new versi
 
 ## Qoder CN native update
 
-Download the new `slidev-studio-qodercn-X.Y.Z.zip`. Reimport it through the desktop or IDE plugin manager, or install the new ZIP URL or extracted directory with `qodercn plugin install` in the existing scope. Follow the client's replacement prompt if shown. Both skills update with the plugin. Verify the enabled version and skill origin after refreshing the session. [Qoder CN route](../INSTALL.md#qodercn).
+For `slidev-studio@slidev-local`, refresh with `qodercn plugin marketplace update slidev-local`, then update the plugin in its installed scope with `qodercn plugin update`. For local ZIP installations, reimport the new `slidev-studio-qodercn-X.Y.Z.zip` in the desktop or IDE plugin manager, or install the new ZIP URL or extracted directory with `qodercn plugin install` in the existing scope. Follow the client's replacement prompt if shown. Both skills update with the plugin. Verify the enabled version and skill origin after refreshing the session. [Qoder CN route](../INSTALL.md#qodercn).
 
 ## Skills compatibility update (Cursor / other Agent Skills)
 
